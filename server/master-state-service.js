@@ -56,6 +56,7 @@ function createMasterStateService(options) {
     envelope = {...envelope, ok: true, resolved: publishedResolved, revision: ++revision,
       publishedAt: new Date(clock()).toISOString()};
     persist();
+    options.onPublish?.(publishedResolved);
   }
 
   function operationalWindowIncludes(event, now = clock()) {
@@ -248,6 +249,11 @@ function createMasterStateService(options) {
     "models/operational-schedule-state.js", "models/live-flight-state.js", "services/live-refresh-schedule.js",
     "services/calendar-state-controller.js"]) {
     vm.runInContext(fs.readFileSync(path.join(root, source), "utf8"), context, {filename: source});
+  }
+  if (options.settings) {
+    context.householdSettings = options.settings;
+    vm.runInContext("Object.assign(dadRadarSettings, householdSettings);", context);
+    delete context.householdSettings;
   }
   vm.runInContext("dadRadarSettings.schedule.refreshIntervalMs = 60000;", context);
 
