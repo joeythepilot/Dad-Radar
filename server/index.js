@@ -229,9 +229,19 @@ app.get("/api/weather/radar", async (request, response) => {
 // Reuse the primary display inside the family app scope and authentication boundary.
 app.get(["/mobile", "/mobile/", "/mobile/full", "/mobile/full/"], (_request, response) => {
   const familyHtml = displayHtml
-    .replace('<html lang="en">', '<html lang="en" data-family-full>')
-    .replace('<head>', `<head><base href="/">\n<script src="/Mobile/family-auth.js?v=1"></script>\n<script src="/Mobile/layout.js?v=7-wood-frames"></script>\n<link rel="manifest" href="/Mobile/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/Mobile/icon.png">\n<meta name="apple-mobile-web-app-title" content="Dad Radar">\n<meta name="robots" content="noindex,nofollow">`)
-    .replace('</head>', '<link rel="stylesheet" href="/Mobile/layout.css?v=7-wood-frames"></head>');
+    .replace('<html lang="en">', '<html lang="en" data-family-full data-family-loading>')
+    .replace('<head>', `<head><base href="/">
+<style>
+html[data-family-loading] .display-viewer{visibility:hidden!important;opacity:0!important;pointer-events:none!important}
+#family-loading-cover{position:fixed;inset:0;z-index:2147483647;background:#111616;color:#efdfbf;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:2rem;text-align:center;font:17px/1.6 Georgia,serif}
+#family-loading-cover[hidden]{display:none}
+#family-loading-cover h1{font-size:1.3rem;letter-spacing:.18em}
+#family-loading-retry{font:inherit;color:inherit;border:1px solid #a78b52;background:transparent;padding:.5rem 1.3rem}
+</style>
+<script src="/Mobile/readiness.js?v=1"></script>
+<script src="/Mobile/family-auth.js?v=1"></script>\n<script src="/Mobile/layout.js?v=7-wood-frames"></script>\n<link rel="manifest" href="/Mobile/manifest.webmanifest">\n<link rel="apple-touch-icon" href="/Mobile/icon.png">\n<meta name="apple-mobile-web-app-title" content="Dad Radar">\n<meta name="robots" content="noindex,nofollow">`)
+    .replace('</head>', '<link rel="stylesheet" href="/Mobile/layout.css?v=7-wood-frames"></head>')
+    .replace('<body>', '<body><section id="family-loading-cover" role="status" aria-live="polite"><h1>HOMING BEACON</h1><p id="family-loading-status">Preparing your family’s display…</p><button id="family-loading-retry" type="button" hidden>Try again</button><noscript>JavaScript is required to open the display.</noscript></section>');
   response.set("Cache-Control", "private, no-store").type("html").send(familyHtml);
 });
 
